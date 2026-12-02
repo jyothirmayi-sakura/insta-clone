@@ -6,10 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "prisma skills sync || exit 0"
   },
   "dependencies": {
+    "@prisma/client": "^7.10.1",
+    "bcryptjs": "^3.0.3",
     "next": "16.4.6",
+    "next-auth": "^4.24.15",
+    "prisma": "^8.0.0-rc.36",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

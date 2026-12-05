@@ -1,6 +1,10 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import FollowButton from "@/app/components/FollowButton";
+
+export const dynamic = "force-dynamic";
 
 interface ProfilePageProps {
   params: Promise<{
@@ -12,6 +16,7 @@ export default async function ProfilePage({
   params,
 }: ProfilePageProps) {
   const { username } = await params;
+  const session = await getServerSession(authOptions);
 
   const user = await prisma.user.findUnique({
     where: {
@@ -43,6 +48,10 @@ export default async function ProfilePage({
     );
   }
 
+  const isOwnProfile =
+    session?.user?.email === user.email ||
+    session?.user?.name === user.username;
+
   return (
     <div className="mx-auto min-h-screen w-full max-w-md bg-black p-4 text-white">
       <Link
@@ -55,6 +64,7 @@ export default async function ProfilePage({
       <div className="mb-8">
         <div className="mb-4 flex items-center gap-4">
           {user.profileImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={user.profileImage}
               alt={`${user.username}'s profile`}
@@ -72,32 +82,28 @@ export default async function ProfilePage({
             </h1>
 
             <p className="text-sm text-zinc-400">
-  {user.posts.length}{" "}
-  {user.posts.length === 1 ? "post" : "posts"}
-</p>
+              {user.posts.length}{" "}
+              {user.posts.length === 1 ? "post" : "posts"}
+            </p>
 
-<FollowButton username={user.username} />
-
+            <FollowButton username={user.username} />
 
             {user.bio && (
-  <p className="mt-2 text-sm text-zinc-300">
-    {user.bio}
-  </p>
-)}
+              <p className="mt-2 text-sm text-zinc-300">
+                {user.bio}
+              </p>
+            )}
           </div>
         </div>
 
-        <p className="text-sm text-zinc-400">
-          {user.posts.length}{" "}
-          {user.posts.length === 1 ? "post" : "posts"}
-        </p>
-
-        <Link
-          href="/profile/edit"
-          className="mt-4 inline-block rounded bg-blue-600 px-4 py-2 text-sm font-medium"
-        >
-          Edit Profile
-        </Link>
+        {isOwnProfile && (
+          <Link
+            href="/profile/edit"
+            className="mt-4 inline-block rounded bg-blue-600 px-4 py-2 text-sm font-medium"
+          >
+            Edit Profile
+          </Link>
+        )}
       </div>
 
       {user.posts.length === 0 ? (
@@ -107,6 +113,7 @@ export default async function ProfilePage({
       ) : (
         <div className="grid grid-cols-3 gap-1">
           {user.posts.map((post) => (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               key={post.id}
               src={post.imageUrl}

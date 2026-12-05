@@ -36,6 +36,13 @@ export default async function Home() {
               Following
             </Link>
 
+            <Link
+              href="/search"
+              className="text-zinc-400 hover:text-white"
+            >
+              Search
+            </Link>
+
             <a
               href="/new-post"
               className="rounded bg-blue-600 px-3 py-1"
@@ -48,7 +55,14 @@ export default async function Home() {
             </a>
           </div>
         ) : (
-          <div className="flex gap-3 text-sm">
+          <div className="flex items-center gap-3 text-sm">
+            <Link
+              href="/search"
+              className="text-zinc-400 hover:text-white"
+            >
+              Search
+            </Link>
+
             <a href="/login" className="rounded bg-blue-600 px-3 py-1">
               Log in
             </a>

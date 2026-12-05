@@ -1,5 +1,32 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
+
+async function getCurrentUserId() {
+  const session = await getServerSession(authOptions);
+
+  const email = session?.user?.email;
+  const username = session?.user?.name;
+
+  if (email) {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    return user?.id ?? null;
+  }
+
+  if (username) {
+    const user = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+    return user?.id ?? null;
+  }
+
+  return null;
+}
 
 // GET /api/follow/list?username=Luffy&type=followers|following
 export async function GET(request: Request) {
@@ -41,7 +68,12 @@ export async function GET(request: Request) {
       bio: true,
     };
 
-    let users;
+    let users: {
+      id: string;
+      username: string;
+      profileImage: string | null;
+      bio: string | null;
+    }[];
 
     if (type === "followers") {
       const rows = await prisma.follow.findMany({
@@ -61,7 +93,43 @@ export async function GET(request: Request) {
       users = rows.map((row) => row.following);
     }
 
-    return NextResponse.json({ users });
+    const currentUserId = await getCurrentUserId();
+    const userIds = users.map((user) => user.id);
+
+    let followedByMe = new Set<string>();
+    let followingMe = new Set<string>();
+
+    if (currentUserId && userIds.length > 0) {
+      const [iFollow, followMe] = await Promise.all([
+        prisma.follow.findMany({
+          where: {
+            followerId: currentUserId,
+            followingId: { in: userIds },
+          },
+          select: { followingId: true },
+        }),
+        prisma.follow.findMany({
+          where: {
+            followingId: currentUserId,
+            followerId: { in: userIds },
+          },
+          select: { followerId: true },
+        }),
+      ]);
+
+      followedByMe = new Set(iFollow.map((row) => row.followingId));
+      followingMe = new Set(followMe.map((row) => row.followerId));
+    }
+
+    return NextResponse.json({
+      viewerLoggedIn: Boolean(currentUserId),
+      users: users.map((user) => ({
+        ...user,
+        isSelf: user.id === currentUserId,
+        isFollowing: followedByMe.has(user.id),
+        followsYou: followingMe.has(user.id),
+      })),
+    });
   } catch (error) {
     console.error("FOLLOW LIST ERROR:", error);
 

@@ -14,6 +14,9 @@ interface ListUser {
   username: string;
   profileImage: string | null;
   bio: string | null;
+  isSelf: boolean;
+  isFollowing: boolean;
+  followsYou: boolean;
 }
 
 async function readJson(response: Response) {
@@ -39,8 +42,10 @@ export default function FollowButton({
 
   const [listOpen, setListOpen] = useState<ListType | null>(null);
   const [listUsers, setListUsers] = useState<ListUser[]>([]);
+  const [viewerLoggedIn, setViewerLoggedIn] = useState(false);
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState("");
+  const [rowSavingId, setRowSavingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadFollowInfo() {
@@ -111,6 +116,7 @@ export default function FollowButton({
 
         if (!cancelled) {
           setListUsers(Array.isArray(data?.users) ? data.users : []);
+          setViewerLoggedIn(Boolean(data?.viewerLoggedIn));
         }
       } catch (err) {
         console.error("Follow list error:", err);
@@ -134,7 +140,7 @@ export default function FollowButton({
     return () => {
       cancelled = true;
     };
-  }, [listOpen, username, followersCount]);
+  }, [listOpen, username]);
 
   useEffect(() => {
     if (!listOpen) return;
@@ -189,6 +195,74 @@ export default function FollowButton({
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleRowFollow(target: ListUser) {
+    if (rowSavingId) return;
+
+    setRowSavingId(target.id);
+    setListError("");
+
+    try {
+      const response = await fetch("/api/follow", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: target.username,
+        }),
+      });
+
+      const data = await readJson(response);
+
+      if (!response.ok) {
+        throw new Error(
+          data?.error ||
+            `Failed to update follow status (status ${response.status}).`
+        );
+      }
+
+      const nowFollowing = Boolean(data?.following);
+
+      setListUsers((current) =>
+        current.map((user) =>
+          user.id === target.id
+            ? { ...user, isFollowing: nowFollowing }
+            : user
+        )
+      );
+
+      // On your own profile, the "following" count tracks your own actions.
+      if (isOwnProfile) {
+        setFollowingCount((count) =>
+          Math.max(0, count + (nowFollowing ? 1 : -1))
+        );
+      }
+
+      // If you followed or unfollowed the profile owner from a list,
+      // keep the main button in sync.
+      if (target.username === username) {
+        setFollowing(nowFollowing);
+        setFollowersCount(Number(data?.followersCount) || 0);
+      }
+    } catch (err) {
+      console.error("Row follow error:", err);
+
+      setListError(
+        err instanceof Error
+          ? err.message
+          : "Failed to update follow status."
+      );
+    } finally {
+      setRowSavingId(null);
+    }
+  }
+
+  function rowLabel(user: ListUser) {
+    if (user.isFollowing) return "Following";
+    if (user.followsYou) return "Follow back";
+    return "Follow";
   }
 
   if (loading) {
@@ -285,36 +359,55 @@ export default function FollowButton({
               )}
 
               {listUsers.map((user) => (
-                <Link
+                <div
                   key={user.id}
-                  href={`/profile/${encodeURIComponent(user.username)}`}
-                  onClick={() => setListOpen(null)}
                   className="flex items-center gap-3 rounded-lg p-3 hover:bg-zinc-800"
                 >
-                  {user.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={user.profileImage}
-                      alt={user.username}
-                      className="h-10 w-10 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-700 text-sm font-semibold uppercase">
-                      {user.username.charAt(0)}
-                    </div>
-                  )}
-
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {user.username}
-                    </p>
-                    {user.bio && (
-                      <p className="truncate text-xs text-zinc-400">
-                        {user.bio}
-                      </p>
+                  <Link
+                    href={`/profile/${encodeURIComponent(user.username)}`}
+                    onClick={() => setListOpen(null)}
+                    className="flex min-w-0 flex-1 items-center gap-3"
+                  >
+                    {user.profileImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.profileImage}
+                        alt={user.username}
+                        className="h-10 w-10 shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-700 text-sm font-semibold uppercase">
+                        {user.username.charAt(0)}
+                      </div>
                     )}
-                  </div>
-                </Link>
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {user.username}
+                      </p>
+                      {user.bio && (
+                        <p className="truncate text-xs text-zinc-400">
+                          {user.bio}
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+
+                  {viewerLoggedIn && !user.isSelf && (
+                    <button
+                      type="button"
+                      onClick={() => handleRowFollow(user)}
+                      disabled={rowSavingId === user.id}
+                      className={
+                        user.isFollowing
+                          ? "shrink-0 rounded border border-zinc-600 px-3 py-1 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+                          : "shrink-0 rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                      }
+                    >
+                      {rowSavingId === user.id ? "..." : rowLabel(user)}
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
           </div>

@@ -8,13 +8,19 @@ datasource db {
 }
 
 model User {
-  id       String    @id @default(cuid())
-  username String    @unique
-  email    String    @unique
-  password String
-  posts    Post[]
-  likes    Like[]
-  comments Comment[]
+  id           String    @id @default(cuid())
+  username     String    @unique
+  email        String    @unique
+  password     String
+  profileImage String?
+  bio          String?
+
+  posts        Post[]
+  likes        Like[]
+  comments     Comment[]
+
+  followers    Follow[]  @relation("UserFollowers")
+  following    Follow[]  @relation("UserFollowing")
 }
 
 model Post {
@@ -46,3 +52,18 @@ model Comment {
   post   Post   @relation(fields: [postId], references: [id])
   postId String
 }
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+}
+

@@ -1,22 +1,20 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import Logo from "./Logo";
 
 export default async function Navbar() {
   const session = await getServerSession(authOptions);
   const name = session?.user?.name;
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-black/60 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
-        <Link
-          href="/"
-          className="bg-linear-to-r from-pink-500 via-purple-500 to-orange-400 bg-clip-text text-xl font-bold text-transparent"
-        >
-          Insta Clone
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/60 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <Link href="/" aria-label="Home">
+          <Logo />
         </Link>
 
-        <div className="flex items-center gap-3 text-sm sm:gap-5">
+        <div className="flex items-center gap-3 text-sm sm:gap-6">
           {name && (
             <Link href="/following" className="text-zinc-300 hover:text-white">
               Following
@@ -29,7 +27,7 @@ export default async function Navbar() {
             <>
               <Link
                 href="/new-post"
-                className="rounded-lg bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-500"
+                className="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-500"
               >
                 + Post
               </Link>
@@ -47,7 +45,7 @@ export default async function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-lg bg-blue-600 px-3 py-1 font-medium text-white hover:bg-blue-500"
+                className="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-500"
               >
                 Log in
               </Link>

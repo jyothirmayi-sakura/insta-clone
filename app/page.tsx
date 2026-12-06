@@ -29,11 +29,10 @@ export default async function Home() {
         {!session && (
           <section className="mb-10 rounded-3xl border border-white/10 bg-zinc-950/40 p-8 text-center backdrop-blur sm:p-14">
             <h1 className="bg-linear-to-r from-pink-500 via-purple-500 to-orange-400 bg-clip-text text-4xl font-extrabold text-transparent sm:text-6xl">
-              Share your moments
+                            Capture. Share. Connect.
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-zinc-300 sm:text-lg">
-              Post photos, follow people, like and comment. A full-stack app
-              built with Next.js, Prisma and PostgreSQL.
+                            Join the community, post your favourite photos, follow friends and join the conversation with likes and comments.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
@@ -138,8 +137,9 @@ export default async function Home() {
                   ABOUT
                 </h2>
                 <p>
-                  A full-stack portfolio project built with Next.js, TypeScript,
-                  Prisma, PostgreSQL, NextAuth and Vercel.
+                  Insta Clone is a photo-sharing app where you can post images,
+                  follow people and join the conversation. Built by Jyothirmayi
+                  with Next.js, Prisma and PostgreSQL.
                 </p>
               </div>
             </div>
@@ -148,8 +148,7 @@ export default async function Home() {
       </main>
 
       <footer className="border-t border-white/10 bg-zinc-950/40 py-6 text-center text-sm text-zinc-500">
-        © {new Date().getFullYear()} Insta Clone · Built with Next.js, Prisma and
-        PostgreSQL
+        © {new Date().getFullYear()} © 2026 Insta Clone · Made by Jyothirmayi.
       </footer>
     </>
   );

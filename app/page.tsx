@@ -121,7 +121,10 @@ export default async function Home() {
                         <span className="flex flex-col text-sm">
                           <span className="font-medium">{u.username}</span>
                           <span className="text-xs text-zinc-400">
-                            {u._count.followers} followers · {u._count.posts} posts
+                            {u._count.followers}{" "}
+                            {u._count.followers === 1 ? "follower" : "followers"} ·{" "}
+                            {u._count.posts}{" "}
+                            {u._count.posts === 1 ? "post" : "posts"}
                           </span>
                         </span>
                       </Link>

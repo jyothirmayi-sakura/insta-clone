@@ -144,7 +144,7 @@ export default function SearchPage() {
   }
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md bg-black p-4 text-white">
+    <div className="mx-auto min-h-screen w-full max-w-md bg-transparent p-4 text-white">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Search</h1>
         <Link

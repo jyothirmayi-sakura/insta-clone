@@ -162,7 +162,7 @@ export default function CommentSection({
           onChange={(event) => setText(event.target.value)}
           placeholder="Add a comment..."
           disabled={posting}
-          className="min-w-0 flex-1 rounded border border-zinc-700 bg-black px-3 py-2 text-sm outline-none placeholder:text-zinc-500"
+          className="min-w-0 flex-1 rounded border border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-zinc-500"
         />
 
         <button

@@ -33,7 +33,7 @@ export default async function ProfilePage({
 
   if (!user) {
     return (
-      <div className="mx-auto min-h-screen w-full max-w-md bg-black p-6 text-white">
+      <div className="mx-auto min-h-screen w-full max-w-md bg-transparent p-6 text-white">
         <h1 className="text-2xl font-semibold">
           User not found
         </h1>
@@ -53,7 +53,7 @@ export default async function ProfilePage({
     session?.user?.name === user.username;
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-md bg-black p-4 text-white">
+    <div className="mx-auto min-h-screen w-full max-w-md bg-transparent p-4 text-white">
       <Link
         href="/"
         className="mb-6 inline-block text-zinc-400 hover:text-white"

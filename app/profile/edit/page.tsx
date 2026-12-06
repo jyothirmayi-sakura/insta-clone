@@ -115,14 +115,14 @@ export default function EditProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-black text-white">
+      <div className="flex min-h-screen items-center justify-center bg-transparent text-white">
         Loading...
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black">
+    <div className="flex min-h-screen items-center justify-center bg-transparent">
       <form
         onSubmit={handleSubmit}
         className="flex w-80 flex-col gap-4 rounded-lg border border-zinc-700 p-6"

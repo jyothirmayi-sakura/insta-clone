@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import Navbar from "./components/Navbar";
+import AppShell from "./components/AppShell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,12 +27,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body suppressHydrationWarning className="min-h-full flex flex-col">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-full flex-col pb-16 md:pb-0"
+      >
         <Providers>
-          <Suspense fallback={<div className="h-14" />}>
-            <Navbar />
+          <Suspense fallback={null}>
+            <AppShell>{children}</AppShell>
           </Suspense>
-          {children}
         </Providers>
       </body>
     </html>

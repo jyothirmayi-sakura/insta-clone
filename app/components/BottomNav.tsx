@@ -9,14 +9,14 @@ export default async function BottomNav() {
 
   const items = [
     { href: "/", label: "Home", icon: "🏠" },
-    { href: "/search", label: "Search", icon: "🔍" },
+    { href: "/explore", label: "Explore", icon: "🧭" },
     { href: "/new-post", label: "Post", icon: "➕" },
-    { href: "/following", label: "Following", icon: "👥" },
+    { href: "/search", label: "Search", icon: "🔍" },
     { href: `/profile/${name}`, label: "Profile", icon: "👤" },
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-black/70 backdrop-blur md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-black/80 backdrop-blur md:hidden">
       <ul className="flex justify-around py-2">
         {items.map((item) => (
           <li key={item.label}>
